@@ -3,58 +3,57 @@ from django.contrib.auth.models import BaseUserManager,AbstractBaseUser
 
 #  Custom User Manager
 class UserManager(BaseUserManager):
-  def create_user(self, email, name, tc, password=None, password2=None):
+  def create_user(self, user_id, password=None, password2=None):
       """
       Creates and saves a User with the given email, name, tc and password.
       """
-      if not email:
-          raise ValueError('User must have an email address')
+      if not user_id:
+          raise ValueError('User must have an user_id address')
 
       user = self.model(
-          email=self.normalize_email(email),
-          name=name,
-          tc=tc,
+          user_id=user_id,
       )
 
       user.set_password(password)
       user.save(using=self._db)
       return user
 
-  def create_superuser(self, email, name, tc, password=None):
+  def create_superuser(self, user_id, password=None):
       """
       Creates and saves a superuser with the given email, name, tc and password.
       """
       user = self.create_user(
-          email,
+          user_id=user_id,
           password=password,
-          name=name,
-          tc=tc,
+          
       )
       user.is_admin = True
       user.save(using=self._db)
       return user
 
-#  Custom User Model
+#  Custom User Model user_id, mail, name, uniqueiitdid, category, department
 class User(AbstractBaseUser):
-  email = models.EmailField(
-      verbose_name='Email',
+  user_id = models.CharField(
       max_length=255,
       unique=True,
   )
-  name = models.CharField(max_length=200)
-  tc = models.BooleanField()
+  name = models.CharField(max_length=200, null=True)
+  mail = models.CharField(max_length=200, null=True)
+  uniqueiitdid = models.CharField(max_length=200, null=True)
+  category = models.CharField(max_length=200, null=True)
+  department = models.CharField(max_length=200, null=True)
   is_active = models.BooleanField(default=True)
   is_admin = models.BooleanField(default=False)
-  created_at = models.DateTimeField(auto_now_add=True)
-  updated_at = models.DateTimeField(auto_now=True)
+  
+  
 
   objects = UserManager()
 
-  USERNAME_FIELD = 'email'
-  REQUIRED_FIELDS = ['name', 'tc']
+  USERNAME_FIELD = 'user_id'
+  REQUIRED_FIELDS = []
 
   def __str__(self):
-      return self.email
+      return self.user_id
 
   def has_perm(self, perm, obj=None):
       "Does the user have a specific permission?"
